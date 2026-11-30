@@ -1,17 +1,16 @@
 # Campus Events API – JWT Authentication
 
 ## Overview
-JWT-based authentication implemented using NestJS and Passport.
+JWT authentication implemented using NestJS, Passport and Argon2.
 
 ## Features
-- User registration with email validation.
-- Password hashing using Argon2.
-- Login with access and refresh tokens.
-- JWT authentication strategy and guard.
-- Protected `/api/auth/me` endpoint.
-- Public routes using the `@Public()` decorator.
-- Refresh-token rotation and logout implementation.
-- Swagger Bearer authentication configuration.
+- User registration and login
+- Argon2 password hashing
+- 15-minute access tokens and 7-day refresh tokens
+- JWT-protected routes using `APP_GUARD`
+- Public routes using `@Public()`
+- Refresh-token rotation and logout
+- Swagger Bearer authentication
 
 ## API Endpoints
 
@@ -21,10 +20,12 @@ JWT-based authentication implemented using NestJS and Passport.
 | POST | `/api/auth/login` | Login |
 | POST | `/api/auth/refresh` | Refresh tokens |
 | POST | `/api/auth/logout` | Logout |
-| GET | `/api/auth/me` | Get current user |
+| GET | `/api/auth/me` | Current user |
 
-## Current Status
-Registration and login are implemented. JWT verification on the protected `/api/auth/me` endpoint is still being debugged due to an invalid signature. Refresh and logout functionality still require complete testing.
+## Configuration
+Set `JWT_ACCESS_SECRET` and `JWT_REFRESH_SECRET` in `.env`.
+
+**Note:** User data is currently stored in memory and resets when the server restarts.
 
 ## Technologies
-NestJS, TypeScript, Passport JWT, Argon2, class-validator, Swagger.
+NestJS, TypeScript, Passport JWT, Argon2, class-validator and Swagger.

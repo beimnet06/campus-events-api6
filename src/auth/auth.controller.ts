@@ -5,14 +5,12 @@ import {
   Post,
   Get,
   Req,
-  UseGuards,
   UnauthorizedException,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { JwtService } from '@nestjs/jwt';
 
 import { AuthService } from './auth.service.js';
-import { JwtAuthGuard } from './jwt-auth.guard.js';
 import { Public } from './decorators/public.decorator.js';
 
 import { RegisterDto } from './dto/register.dto.js';
@@ -26,7 +24,7 @@ export class AuthController {
     private readonly jwtService: JwtService,
   ) {}
 
-  // Register a new user - Public
+  // Register - Public
   @Public()
   @Post('register')
   register(@Body() registerDto: RegisterDto) {
@@ -51,9 +49,7 @@ export class AuthController {
       const payload = await this.jwtService.verifyAsync(
         dto.refresh_token,
         {
-          secret:
-            process.env.JWT_REFRESH_SECRET ||
-            'classroom-refresh-secret-change-me',
+          secret: process.env.JWT_REFRESH_SECRET,
         },
       );
 
@@ -66,28 +62,16 @@ export class AuthController {
     }
   }
 
-  // Logout - Protected
+  // Logout - Protected (uses access token)
   @Post('logout')
-  async logout(@Body() dto: RefreshTokenDto) {
-    try {
-      const payload = await this.jwtService.verifyAsync(
-        dto.refresh_token,
-        {
-          secret:
-            process.env.JWT_REFRESH_SECRET ||
-            'classroom-refresh-secret-change-me',
-        },
-      );
+  logout(@Req() req: Request) {
+    const user = req.user as { id: string };
 
-      return this.authService.logout(payload.sub);
-    } catch {
-      throw new UnauthorizedException('Invalid refresh token');
-    }
+    return this.authService.logout(user.id);
   }
 
   // Get current authenticated user - Protected
   @Get('me')
-  @UseGuards(JwtAuthGuard)
   getMe(@Req() req: Request) {
     return req.user;
   }

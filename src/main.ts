@@ -28,14 +28,7 @@ async function bootstrap() {
       'API documentation for the Campus Events application',
     )
     .setVersion('1.0')
-    .addApiKey(
-      {
-        type: 'apiKey',
-        name: 'x-api-key',
-        in: 'header',
-      },
-      'api-key',
-    )
+   
     .addBearerAuth(
       {
         type: 'http',

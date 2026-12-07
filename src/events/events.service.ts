@@ -11,10 +11,15 @@ import type { CreateEventDto } from './dto/create-event.dto.js';
 import type { UpdateEventDto } from './dto/update-event.dto.js';
 import type { UpdateSessionDto } from './dto/update-session.dto.js';
 
-import { Role, AuthenticatedUser } from '../auth/auth.model.js';
+import type { AuthenticatedUser } from '../auth/auth.model.js';
+import { EventPolicy } from './policies/event.policy.js';
 
 @Injectable()
 export class EventsService {
+  constructor(
+    private readonly eventPolicy: EventPolicy,
+  ) {}
+
   // Create a new event
   create(
     createEventDto: CreateEventDto,
@@ -27,7 +32,6 @@ export class EventsService {
     };
 
     events.push(newEvent);
-
     return newEvent;
   }
 
@@ -39,15 +43,11 @@ export class EventsService {
   ): Event {
     const event = this.findOne(id);
 
-    if (
-      user.role === Role.ORGANIZER &&
-      event.organizerId !== user.id
-    ) {
+    if (!this.eventPolicy.canManage(user, event)) {
       throw new NotFoundException('Event not found');
     }
 
     Object.assign(event, updateEventDto);
-
     return event;
   }
 
@@ -60,17 +60,13 @@ export class EventsService {
   ): Session {
     const event = this.findOne(eventId);
 
-    if (
-      user.role === Role.ORGANIZER &&
-      event.organizerId !== user.id
-    ) {
+    if (!this.eventPolicy.canManage(user, event)) {
       throw new NotFoundException('Event not found');
     }
 
     const session = this.findOneSession(eventId, sessionId);
 
     Object.assign(session, updateSessionDto);
-
     return session;
   }
 
@@ -155,7 +151,9 @@ export class EventsService {
   findSessions(eventId: string): Session[] {
     this.findOne(eventId);
 
-    return sessions.filter((session) => session.eventId === eventId);
+    return sessions.filter(
+      (session) => session.eventId === eventId,
+    );
   }
 
   // Get one session
@@ -164,7 +162,8 @@ export class EventsService {
 
     const session = sessions.find(
       (session) =>
-        session.id === sessionId && session.eventId === eventId,
+        session.id === sessionId &&
+        session.eventId === eventId,
     );
 
     if (!session) {

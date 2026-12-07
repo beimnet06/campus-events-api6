@@ -34,7 +34,7 @@ export class EventsController {
 
   // Create an event: ADMIN and ORGANIZER only
   @Post()
-  @ApiBearerAuth()
+  @ApiBearerAuth('access-token')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN, Role.ORGANIZER)
   create(
@@ -46,7 +46,7 @@ export class EventsController {
 
   // Update an event: ADMIN and ORGANIZER only
   @Patch(':id')
-  @ApiBearerAuth()
+  @ApiBearerAuth('access-token')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN, Role.ORGANIZER)
   updateEvent(
@@ -63,7 +63,7 @@ export class EventsController {
 
   // Update a session: ADMIN and ORGANIZER only
   @Patch(':id/sessions/:sessionId')
-  @ApiBearerAuth()
+  @ApiBearerAuth('access-token')
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN, Role.ORGANIZER)
   updateSession(
@@ -107,8 +107,9 @@ export class EventsController {
     return this.eventsService.findOneSession(id, sessionId);
   }
 
- // Get one published event
-@Get(':id')
-findOne(@Param('id') id: string) {
-  return this.eventsService.findPublishedOne(id);
-}}
+  // Get one published event
+  @Get(':id')
+  findOne(@Param('id') id: string) {
+    return this.eventsService.findPublishedOne(id);
+  }
+}

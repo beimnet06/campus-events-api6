@@ -62,7 +62,7 @@ export class AuthController {
     }
   }
 
-  // Logout - Protected (uses access token)
+  // Logout - Protected
   @Post('logout')
   logout(@Req() req: Request) {
     const user = req.user as { id: string };
